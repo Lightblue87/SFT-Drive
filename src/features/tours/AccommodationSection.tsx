@@ -5,6 +5,7 @@ import { rpcErrorMessage } from '@/types/tour'
 import type { RegistrationResult } from '@/types/tour'
 import type { HotelSuggestion, AccommodationConfirmation } from '@/types/accommodation'
 import { hotelSuggestionCoversNight } from '@/types/accommodation'
+import { safeExternalUrl } from '@/utils/safeUrl'
 
 interface Props {
   tourId: string
@@ -113,9 +114,9 @@ export function AccommodationSection({
                       {s.allotment_details && <div className="mt-0.5 text-sft-gray">Kontingent: {s.allotment_details}</div>}
                       {s.contact && <div className="mt-0.5 text-sft-gray">Kontakt: {s.contact}</div>}
                       {s.note && <div className="mt-0.5 text-sft-gray">{s.note}</div>}
-                      {(s.hotel_url || s.url) && (
+                      {safeExternalUrl(s.hotel_url || s.url) && (
                         <a
-                          href={s.hotel_url || s.url || undefined}
+                          href={safeExternalUrl(s.hotel_url || s.url)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="mt-1 inline-block font-medium text-sft-red underline"
@@ -123,7 +124,7 @@ export function AccommodationSection({
                           Hotel öffnen
                         </a>
                       )}
-                      {s.booking_url && <a href={s.booking_url} target="_blank" rel="noopener noreferrer" className="ml-3 mt-1 inline-block font-medium text-sft-red underline">Zur Buchung</a>}
+                      {safeExternalUrl(s.booking_url) && <a href={safeExternalUrl(s.booking_url)} target="_blank" rel="noopener noreferrer" className="ml-3 mt-1 inline-block font-medium text-sft-red underline">Zur Buchung</a>}
                       {s.booking_deadline && (
                         <div className="mt-0.5 font-mono text-[11px] text-sft-gray-dim">
                           BUCHUNG BIS {formatDate(s.booking_deadline).toUpperCase()}
