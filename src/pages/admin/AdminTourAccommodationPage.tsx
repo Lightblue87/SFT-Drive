@@ -7,6 +7,7 @@ import { rpcErrorMessage } from '@/types/tour'
 import type { RegistrationResult } from '@/types/tour'
 import type { HotelSuggestion, AccommodationConfirmation } from '@/types/accommodation'
 import { hotelSuggestionCoversNight } from '@/types/accommodation'
+import { safeExternalUrl } from '@/utils/safeUrl'
 
 /** `start_date`/`end_date` sind reine DATE-Werte — nie über UTC-Mitternacht
  * parsen, sonst verschiebt sich der Tag (§19). */
@@ -327,8 +328,8 @@ export function AdminTourAccommodationPage() {
                   </div>
                 )}
                 {[s.room_type && `Zimmer: ${s.room_type}`, s.breakfast_details && `Frühstück: ${s.breakfast_details}`, s.parking_details && `Parkplatz: ${s.parking_details}`, s.cancellation_terms && `Stornierung: ${s.cancellation_terms}`, s.allotment_details && `Kontingent: ${s.allotment_details}`, s.contact && `Kontakt: ${s.contact}`].filter((line): line is string => Boolean(line)).map((line) => <div key={line} className="mt-0.5 text-[12px] text-sft-gray">{line}</div>)}
-                {(s.hotel_url || s.url) && <a href={s.hotel_url || s.url || undefined} target="_blank" rel="noopener noreferrer" className="mr-3 mt-1 inline-block text-xs text-sft-red underline">Hotel öffnen</a>}
-                {s.booking_url && <a href={s.booking_url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-xs text-sft-red underline">Buchungsseite</a>}
+                {safeExternalUrl(s.hotel_url || s.url) && <a href={safeExternalUrl(s.hotel_url || s.url)} target="_blank" rel="noopener noreferrer" className="mr-3 mt-1 inline-block text-xs text-sft-red underline">Hotel öffnen</a>}
+                {safeExternalUrl(s.booking_url) && <a href={safeExternalUrl(s.booking_url)} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-xs text-sft-red underline">Buchungsseite</a>}
                 {s.booking_deadline && (
                   <div className="mt-1 font-mono text-[10px] text-sft-gray-dim">
                     BUCHUNG BIS {formatDate(s.booking_deadline).toUpperCase()}

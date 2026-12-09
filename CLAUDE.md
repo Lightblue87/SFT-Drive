@@ -1913,6 +1913,11 @@ externe URL verlinken.
 - Eine manuell eingetragene externe Bild-URL bleibt als eingeklappte Alternative
   weiterhin möglich (z. B. für bereits andernorts gehostete Bilder).
 - Supabase Storage ist im kostenlosen Tarif enthalten (siehe §4 Kostenregel).
+- Seit Migration `20261209000000_tour_covers_upload_limits.sql` setzt der Bucket
+  Dateityp und Größe zusätzlich serverseitig durch (`allowed_mime_types` JPEG/PNG/
+  WebP/GIF/AVIF, `file_size_limit` 5 MB) — vorher prüfte nur der Browser. SVG ist
+  bewusst ausgeschlossen (kann Skripte enthalten). Die PWA leitet die Dateiendung
+  aus dem MIME-Typ ab, nicht aus dem Dateinamen (`profilbild.jpg.php`).
 
 ---
 
@@ -3607,6 +3612,8 @@ Vor jedem Release prüfen:
 - [ ] Formulare gegen offensichtlichen Missbrauch abgesichert
 - [ ] kein unsicheres HTML-Rendering
 - [ ] externe Links sicher geöffnet (`noopener`/`noreferrer`, wenn neues Fenster)
+- [ ] von Admins hinterlegte Links nur über `safeExternalUrl()` (`src/utils/safeUrl.ts`) als `href` rendern — erlaubt nur `http`/`https`/`zello`, nie `javascript:`
+- [ ] CSV-Exporte gegen Formel-Injection geschützt (`=`, `+`, `-`, `@` am Zellanfang; PWA `src/utils/csv.ts`, Mac `CSV.cell`)
 - [ ] Auth Redirect URLs korrekt
 - [ ] Account-Deletion getestet
 
