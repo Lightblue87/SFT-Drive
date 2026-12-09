@@ -22,6 +22,7 @@ import { ConfirmedVehiclesList } from '@/features/tours/ConfirmedVehiclesList'
 import { YouTubeVideo } from '@/features/tours/YouTubeVideo'
 import { shareOrCopyText } from '@/utils/share'
 import { useEffect, useState } from 'react'
+import { safeExternalUrl } from '@/utils/safeUrl'
 
 const STATUS_MESSAGE: Record<string, string> = {
   pending: 'Deine Anfrage wird geprüft.',
@@ -326,18 +327,18 @@ export function TourDetailPage() {
                   {participantDetails.meeting_point_private ?? '—'}
                 </div>
                 <div className="grid grid-cols-2 gap-2 px-4 pb-4">
-                  {participantDetails.kurviger_url && (
-                    <a href={participantDetails.kurviger_url} target="_blank" rel="noopener noreferrer" className={linkButton}>
-                      {routeButtonLabel(participantDetails.kurviger_url)}
+                  {safeExternalUrl(participantDetails.kurviger_url) && (
+                    <a href={safeExternalUrl(participantDetails.kurviger_url)} target="_blank" rel="noopener noreferrer" className={linkButton}>
+                      {routeButtonLabel(participantDetails.kurviger_url!)}
                     </a>
                   )}
-                  {participantDetails.whatsapp_group_url && (
-                    <a href={participantDetails.whatsapp_group_url} target="_blank" rel="noopener noreferrer" className={linkButtonGhost}>
+                  {safeExternalUrl(participantDetails.whatsapp_group_url) && (
+                    <a href={safeExternalUrl(participantDetails.whatsapp_group_url)} target="_blank" rel="noopener noreferrer" className={linkButtonGhost}>
                       WhatsApp-Gruppe
                     </a>
                   )}
-                  {participantDetails.zello_url ? (
-                    <a href={participantDetails.zello_url} target="_blank" rel="noopener noreferrer" className={linkButtonGhost}>
+                  {safeExternalUrl(participantDetails.zello_url) ? (
+                    <a href={safeExternalUrl(participantDetails.zello_url)} target="_blank" rel="noopener noreferrer" className={linkButtonGhost}>
                       Zello-Kanal
                     </a>
                   ) : (
@@ -349,12 +350,12 @@ export function TourDetailPage() {
               </div>
             )}
 
-            {multiDay && stages.some((s) => s.route_url || s.kurviger_url) && (
+            {multiDay && stages.some((s) => safeExternalUrl(s.route_url ?? s.kurviger_url)) && (
               <div className={card}>
                 <div className={sectionLabel}>TAGESROUTEN</div>
                 <div className="flex flex-col">
                   {stages.map((stage) => {
-                    const url = stage.route_url ?? stage.kurviger_url
+                    const url = safeExternalUrl(stage.route_url ?? stage.kurviger_url)
                     if (!url) return null
                     return (
                       <div key={stage.id} className="border-t border-white/6 px-4 py-3.5">

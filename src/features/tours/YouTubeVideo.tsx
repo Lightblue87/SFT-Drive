@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { extractYouTubeId } from '@/utils/youtube'
+import { safeExternalUrl } from '@/utils/safeUrl'
 
 /**
  * Öffentlicher Video-Bereich einer Tour (siehe CLAUDE.md "Entwicklungsphase 20").
@@ -14,11 +15,13 @@ import { extractYouTubeId } from '@/utils/youtube'
 export function YouTubeVideo({ url, embed }: { url: string; embed: boolean }) {
   const [loaded, setLoaded] = useState(false)
   const videoId = embed ? extractYouTubeId(url) : null
+  const safeUrl = safeExternalUrl(url)
 
   if (!embed || !videoId) {
+    if (!safeUrl) return null
     return (
       <a
-        href={url}
+        href={safeUrl}
         target="_blank"
         rel="noopener noreferrer"
         className="tap-scale mt-3.5 flex items-center justify-center gap-2 rounded-2xl border border-white/9 bg-sft-card py-3.5 text-[14px] font-medium text-sft-white"

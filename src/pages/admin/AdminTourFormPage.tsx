@@ -336,6 +336,17 @@ export function AdminTourFormPage() {
   }
 
   const MAX_COVER_IMAGE_BYTES = 5 * 1024 * 1024
+  // Muss mit allowed_mime_types des Buckets übereinstimmen (Migration
+  // 20261209000000_tour_covers_upload_limits.sql). Die Dateiendung wird aus dem
+  // MIME-Typ abgeleitet, nie aus dem Dateinamen (sonst wird aus
+  // "profilbild.jpg.php" eine .php-Datei im öffentlichen Bucket).
+  const COVER_IMAGE_TYPES: Record<string, string> = {
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+    'image/gif': 'gif',
+    'image/avif': 'avif',
+  }
 
   async function handleCoverImageUpload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
@@ -344,8 +355,9 @@ export function AdminTourFormPage() {
 
     setUploadError(null)
 
-    if (!file.type.startsWith('image/')) {
-      setUploadError('Bitte eine Bilddatei auswählen.')
+    const extension = COVER_IMAGE_TYPES[file.type]
+    if (!extension) {
+      setUploadError('Bitte ein Bild im Format JPG, PNG, WebP, GIF oder AVIF auswählen.')
       return
     }
     if (file.size > MAX_COVER_IMAGE_BYTES) {
@@ -354,11 +366,11 @@ export function AdminTourFormPage() {
     }
 
     setUploading(true)
-    const extension = file.name.split('.').pop()?.toLowerCase() || 'jpg'
     const path = `${crypto.randomUUID()}.${extension}`
 
     const { error: uploadErr } = await supabase.storage.from('tour-covers').upload(path, file, {
       cacheControl: '3600',
+      contentType: file.type,
       upsert: false,
     })
 
@@ -674,7 +686,7 @@ export function AdminTourFormPage() {
                   {uploading ? 'Wird hochgeladen…' : form.cover_image_url ? 'Bild ändern' : 'Bild hochladen'}
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
                     onChange={handleCoverImageUpload}
                     disabled={uploading}
                     className="hidden"
