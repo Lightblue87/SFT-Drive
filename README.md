@@ -4,7 +4,7 @@
 
 Produktive App: `https://sft-drive.pages.dev`
 
-Die vollständige, verbindliche Projekt- und Produktspezifikation steht in [`CLAUDE.md`](./CLAUDE.md).
+Die vollständige, verbindliche Projekt- und Produktspezifikation steht in [`CLAUDE.md`](./CLAUDE.md) (Regeln und Index) und in den Detaildateien unter [`docs/`](./docs).
 
 ## Status
 
