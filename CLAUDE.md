@@ -492,21 +492,20 @@ Neue Anforderungen sollen bevorzugt **additiv** ergänzt werden. Bereits impleme
 
 Regeln:
 
-1. Vor jeder größeren Änderung bestehende Implementierung lesen.
-2. Prüfen, ob die neue Anforderung bestehende Datenmodelle, RLS, RPCs, Routes oder UI-Flows beeinflusst.
-3. Wenn keine zwingende Änderung nötig ist, bestehende Architektur unverändert lassen.
-4. Neue Features bevorzugt modular ergänzen.
-5. Wenn bestehende Datenmodelle erweitert werden müssen, nur die minimal notwendige Migration erstellen.
-6. Keine bereits funktionierende Phase erneut implementieren.
-7. Keine parallele zweite Architektur für dieselbe Funktion einführen.
-8. Keine zweite Auth-, Notification-, Tour- oder User-Lösung neben der bestehenden bauen.
-9. Neue Anforderungen klar einer bestehenden oder neuen Entwicklungsphase zuordnen.
-10. Bestehende Tests beibehalten und um neue Tests ergänzen.
-11. Breaking Changes vermeiden.
-12. Wenn ein Breaking Change unvermeidbar ist, Auswirkungen vor der Umsetzung dokumentieren.
-13. Datenmigrationen müssen versioniert und nachvollziehbar sein.
-14. Bereits gespeicherte historische Daten dürfen nicht unbeabsichtigt überschrieben oder gelöscht werden.
-15. `CLAUDE.md` und die darin indexierten Dateien unter `docs/` bilden gemeinsam die Single Source of Truth. Keine konkurrierende zweite Haupt-Spezifikation anlegen. Neue verbindliche Regeln gehören in die thematisch passende Datei; `CLAUDE.md` bleibt auf Dauerregeln und den Index beschränkt.
+1. Prüfen, ob die neue Anforderung bestehende Datenmodelle, RLS, RPCs, Routes oder UI-Flows beeinflusst.
+2. Wenn keine zwingende Änderung nötig ist, bestehende Architektur unverändert lassen.
+3. Neue Features bevorzugt modular ergänzen.
+4. Wenn bestehende Datenmodelle erweitert werden müssen, nur die minimal notwendige Migration erstellen.
+5. Keine bereits funktionierende Phase erneut implementieren.
+6. Keine parallele zweite Architektur für dieselbe Funktion einführen.
+7. Keine zweite Auth-, Notification-, Tour- oder User-Lösung neben der bestehenden bauen.
+8. Neue Anforderungen klar einer bestehenden oder neuen Entwicklungsphase zuordnen.
+9. Bestehende Tests beibehalten und nur dort ergänzen, wo ein Test-Framework existiert (§24.1).
+10. Breaking Changes vermeiden.
+11. Wenn ein Breaking Change unvermeidbar ist, Auswirkungen vor der Umsetzung dokumentieren.
+12. Datenmigrationen müssen versioniert und nachvollziehbar sein.
+13. Bereits gespeicherte historische Daten dürfen nicht unbeabsichtigt überschrieben oder gelöscht werden.
+14. `CLAUDE.md` und die darin indexierten Dateien unter `docs/` bilden gemeinsam die Single Source of Truth. Keine konkurrierende zweite Haupt-Spezifikation anlegen. Neue verbindliche Regeln gehören in die thematisch passende Datei; `CLAUDE.md` bleibt auf Dauerregeln und den Index beschränkt.
 
 Wenn eine neue Anforderung bereits teilweise durch bestehende Funktionen abgedeckt wird, vorhandene Funktionen erweitern statt Duplikate zu erzeugen.
 
@@ -516,23 +515,20 @@ Wenn eine neue Anforderung bereits teilweise durch bestehende Funktionen abgedec
 
 Bei jeder Implementierung:
 
-1. bestehenden Code zuerst lesen
-2. vorhandene Architektur respektieren
-3. keine Dateien unnötig komplett neu schreiben
-4. kleine nachvollziehbare Änderungen bevorzugen
-5. TypeScript strikt typisieren
-6. kein `any`, wenn vermeidbar
-7. keine Secrets hardcoden
-8. keine sicherheitskritische Prüfung ausschließlich im Browser
-9. Fehlerbehandlung implementieren
-10. Build nach relevanten Änderungen prüfen
-11. Linter/Test ausführen, wenn vorhanden
-12. keine Abhängigkeit ohne echten Nutzen hinzufügen
-13. keine kostenpflichtigen Dienste ohne Zustimmung hinzufügen
-14. Migrationen niemals nur manuell im Dashboard dokumentieren — SQL im Repository ablegen
-15. README bei Setup-Änderungen aktualisieren
-16. Projektname in UI, Manifest, README und Metadaten konsistent als `SFT Drive` führen
-17. keine alten generischen oder abweichenden Produktnamen neu einführen
+1. bestehenden Code zuerst lesen und vorhandene Architektur respektieren
+2. keine Dateien unnötig komplett neu schreiben
+3. kleine nachvollziehbare Änderungen bevorzugen
+4. TypeScript strikt typisieren
+5. kein `any`, wenn vermeidbar
+6. keine Secrets hardcoden
+7. keine sicherheitskritische Prüfung ausschließlich im Browser
+8. Fehlerbehandlung implementieren
+9. nach jeder relevanten Änderung prüfen (§24.1, Schwelle in §24.2)
+10. keine Abhängigkeit ohne echten Nutzen hinzufügen
+11. Migrationen niemals nur manuell im Dashboard dokumentieren — SQL im Repository ablegen
+12. README bei Setup-Änderungen aktualisieren
+13. Projektname in UI, Manifest, README und Metadaten konsistent als `SFT Drive` führen
+14. keine alten generischen oder abweichenden Produktnamen neu einführen
 
 Wenn du einen Fehler findest, behebe nicht ungefragt große, nicht zusammenhängende Bereiche des Projekts.
 
@@ -546,6 +542,26 @@ PWA (Repo-Wurzel):
 - SQL-Migrationen im Repository ablegen. Konnten sie nicht gegen eine Datenbank ausgeführt werden, im Ergebnis „nicht gegen die Datenbank getestet“ vermerken.
 
 macOS-App (`macos/`): Build und Tests über `macos/scripts/check.sh` (nur auf einem Mac mit Xcode 16.4+); weitere Regeln in `macos/AGENTS.md`.
+
+### 24.2 Was „relevant“ und „größer“ bedeutet
+
+Eine Änderung ist **relevant** (Build und Lint sind Pflicht), sobald sie eine Datei unter `src/`, `supabase/` oder `public/` berührt. Reine Änderungen an `*.md` sind nicht relevant.
+
+Eine Aufgabe ist **größer** (Vorab-Notiz nach §31 ist Pflicht), sobald mindestens eines zutrifft:
+
+- eine neue Migration, ein neues RPC oder eine neue Edge Function,
+- eine Änderung an RLS, Rollen oder Sichtbarkeitsstufen,
+- eine neue Route oder Seite,
+- mehr als fünf geänderte Dateien unter `src/`.
+
+### 24.3 Abschlussbericht
+
+Jede Aufgabe endet mit:
+
+1. was geändert wurde (Dateien und Zweck),
+2. Ergebnis von Build und Lint oder die Begründung, warum sie nicht liefen,
+3. was **nicht** geprüft wurde (manuelle Abläufe, Migrationen ohne Datenbanklauf),
+4. der nächste sinnvolle Schritt.
 
 ---
 
