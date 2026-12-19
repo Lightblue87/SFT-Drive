@@ -18,6 +18,18 @@ Die Spezifikation ist aufgeteilt: Diese Datei enthält die Regeln, die **immer**
 | §38–§40 | Native macOS-Admin-App und KI-Assistenz | `docs/10-macos-app-und-ki.md` |
 | §1–§4, §6–§7, §20, §22–§25, §31–§33 | Ziel, Prinzipien, Stack, Kosten, Auth, Datenschutz, RLS, Repo, Regeln, Security-Checkliste | diese Datei |
 
+**Wann welche Datei zuerst lesen:**
+
+- Tabellen, Spalten, RPCs, Migrationen, RLS → `docs/02` und §20
+- Rollen und Rechte → `docs/01`
+- Anmeldung, Warteliste, Kapazität, Sichtbarkeitsstufen, Fahrzeugliste → `docs/03`
+- Admin-Seiten, Tourübersicht, Kalender, Tourkacheln → `docs/04`
+- Tourdetail, Profil, PWA/Service Worker, iOS/Android-Eigenheiten, UI, Zeitzonen → `docs/05`
+- Routen, Navigation, Zugriffsmatrix → `docs/06`
+- Restaurants, Essensvorbestellung, Benachrichtigungen, Tour-Stopps → `docs/07`
+- Freunde, Hotels, Tourduplikat, Telefonnummer, Admin-Notizen/Fahrerbewertung → `docs/09`
+- macOS-Admin-App und KI → `docs/10` und `macos/AGENTS.md`
+
 ---
 
 ## 1. Projektziel
@@ -26,7 +38,7 @@ Entwickle **SFT Drive**, eine moderne, mobile-first Progressive Web App (PWA) zu
 
 Die Anwendung soll dauerhaft mit möglichst **0 € laufenden Kosten** betrieben werden können, solange die Nutzung innerhalb der Free-Tier-Grenzen der eingesetzten Dienste bleibt.
 
-Das Projekt befindet sich im GitHub-Repository `Lightblue87/SFT-Drive` und ist als produktive PWA unter `https://sft-drive.pages.dev` deployed. Der Kern-MVP sowie die später ergänzten Phasen 9–11 (Notifications, Tour Stops und Restaurant Ordering) sind umgesetzt. Diese Spezifikation (diese Datei plus `docs/`) beschreibt daher sowohl die verbindliche Produktarchitektur als auch den tatsächlich implementierten Stand. Neue Arbeiten müssen vom bestehenden Code ausgehen und dürfen das Projekt nicht wie ein Greenfield-Projekt behandeln.
+Das Projekt befindet sich im GitHub-Repository `Lightblue87/SFT-Drive` und ist als produktive PWA unter `https://sft-drive.pages.dev` deployed. Der Kern-MVP und die späteren Entwicklungsphasen sind umgesetzt; der jeweilige Stand steht in `docs/09` (zuletzt umgesetzt: Phase 22). Diese Spezifikation (diese Datei plus `docs/`) beschreibt daher sowohl die verbindliche Produktarchitektur als auch den tatsächlich implementierten Stand. Neue Arbeiten müssen vom bestehenden Code ausgehen und dürfen das Projekt nicht wie ein Greenfield-Projekt behandeln.
 
 Die Anwendung benötigt:
 
@@ -94,7 +106,7 @@ Diese Regeln sind für das MVP verbindlich:
 - Bestätigte Fahrer dürfen bei einer Tour sehen, welche bestätigten Fahrzeuge mitfahren.
 - Dabei wird der Username angezeigt, nicht der Klarname.
 - Kennzeichen werden anderen Teilnehmern niemals angezeigt.
-- Eine spätere Freundesfunktion soll gegenseitige Freigabe des Klarnamens ermöglichen.
+- Die Freundesfunktion (§34.1) ermöglicht die gegenseitige Freigabe des Klarnamens. Ohne akzeptierte Freundschaft wird nur der Username angezeigt.
 - Touren werden derzeit extern mit Kurviger geplant. Die App muss einen Kurviger-Link je Tour speichern und bereitstellen können.
 - Öffentlich sichtbar sind mindestens Region, Streckenlänge und Datum der Tour.
 - Für die Kommunikation während der Fahrt wird Zello verwendet. Ein Zello-Link kann je Tour hinterlegt werden.
@@ -321,6 +333,8 @@ Keine Analytics-Plattform einbauen, solange sie nicht ausdrücklich gewünscht w
 - Geburtsdatum nicht unnötig in Adminlisten anzeigen.
 - Bei Altersbeschränkungen bevorzugt nur das Prüfergebnis bzw. errechnete Alter anzeigen.
 - Anzahl der Personen im Fahrzeug ist organisatorische Information und standardmäßig nur für den User selbst und Admin sichtbar.
+- Die optionale Telefonnummer (§41) sehen nur akzeptierte Freunde; Admins sehen sie nicht.
+- Admin-Notizen und Fahrerbewertungen (§42) sehen und pflegen ausschließlich Admins.
 
 ---
 
@@ -448,54 +462,25 @@ RLS-Policies, Grants, Views und SQL-Funktionen müssen vollständig als Migratio
 
 ## 22. Repository-Struktur
 
-Projekt-/Repository-Name bevorzugt:
-
-```text
-sft-drive
-```
-
-Vorschlag:
+Tatsächliche Struktur (Stand Phase 22):
 
 ```text
 /
-├── CLAUDE.md
-├── README.md
-├── package.json
-├── vite.config.ts
-├── tsconfig.json
-├── .env.example
-├── .gitignore
-│
-├── public/
-│   ├── manifest.webmanifest
-│   ├── icons/
-│   └── offline.html
-│
-├── src/
-│   ├── app/
-│   ├── components/
-│   ├── features/
-│   │   ├── auth/
-│   │   ├── tours/
-│   │   ├── registrations/
-│   │   ├── profile/
-│   │   └── admin/
-│   ├── hooks/
-│   ├── lib/
-│   │   └── supabase.ts
-│   ├── pages/
-│   ├── routes/
-│   ├── types/
-│   ├── utils/
-│   └── main.tsx
-│
+├── CLAUDE.md, docs/        Spezifikation (siehe Index)
+├── README.md, .env.example
+├── src/                    PWA (React, TypeScript, Vite)
+│   ├── components/ features/ (admin, auth, notifications, tours)
+│   ├── pages/ routes/ hooks/ lib/ types/ utils/
+│   └── sw.ts               Service Worker
+├── public/                 Manifest, Icons, Offline-Seite
 ├── supabase/
-│   └── migrations/
-│
-└── tests/
+│   ├── migrations/         versionierte SQL-Migrationen
+│   └── functions/          Edge Functions
+├── macos/                  native macOS-Admin-App (eigene Regeln: macos/AGENTS.md)
+└── .github/workflows/      CI (macOS-Admin-App)
 ```
 
-Die Struktur darf angepasst werden, wenn es dafür einen klaren technischen Grund gibt.
+Die Struktur darf angepasst werden, wenn es dafür einen klaren technischen Grund gibt. Neue Ordner nur anlegen, wenn die bestehende Struktur nicht passt.
 
 ---
 
@@ -551,11 +536,22 @@ Bei jeder Implementierung:
 
 Wenn du einen Fehler findest, behebe nicht ungefragt große, nicht zusammenhängende Bereiche des Projekts.
 
+### 24.1 Prüfen und Bauen
+
+PWA (Repo-Wurzel):
+
+- `npm run build` (führt `tsc -b` und `vite build` aus) nach jeder relevanten Änderung ausführen.
+- `npm run lint` (ESLint) ausführen.
+- Für die PWA gibt es derzeit **kein Test-Framework und keine automatisierten Tests**. Keine Testläufe behaupten oder erfinden. Verhalten stattdessen über Build, Lint und manuelle Prüfung der betroffenen Abläufe absichern und im Ergebnis ausdrücklich nennen, was nicht geprüft wurde.
+- SQL-Migrationen im Repository ablegen. Konnten sie nicht gegen eine Datenbank ausgeführt werden, im Ergebnis „nicht gegen die Datenbank getestet“ vermerken.
+
+macOS-App (`macos/`): Build und Tests über `macos/scripts/check.sh` (nur auf einem Mac mit Xcode 16.4+); weitere Regeln in `macos/AGENTS.md`.
+
 ---
 
 ## 25. Security Checklist
 
-Vor jedem Release prüfen:
+Vor jedem Release sowie bei jeder Änderung an RLS, RPCs, Migrationen, Links oder Exporten prüfen:
 
 - [ ] RLS auf allen relevanten Tabellen aktiv
 - [ ] kein Service-Role-Key im Client
@@ -572,7 +568,7 @@ Vor jedem Release prüfen:
 - [ ] Participant-Inhalte sind nur für `confirmed` erreichbar
 - [ ] `pending` erhält keine Participant-Inhalte
 - [ ] `waitlisted` erhält keine Participant-Inhalte
-- [ ] Fahrzeugliste gibt keine unberechtigt freigegebenen Klarnamen aus (vor Umsetzung von Phase 12, §34.1: weiterhin keine Klarnamen)
+- [ ] Fahrzeugliste gibt keine unberechtigt freigegebenen Klarnamen aus (Klarnamen nur bei akzeptierter Freundschaft, §34.1)
 - [ ] Fahrzeugliste gibt keine Kennzeichen aus
 - [ ] Fahrzeugliste gibt keine fremde Personenzahl aus
 - [ ] öffentliche Kapazitätsabfrage gibt keine Userdaten aus
@@ -604,16 +600,16 @@ Das Repository ist produktiv aufgebaut und nicht mehr leer. Die ursprünglichen 
 
 Bei jeder neuen Aufgabe:
 
-1. `CLAUDE.md`, relevante bestehende Komponenten, Migrationen, RPCs und Edge Functions zuerst lesen.
+1. Die laut Index zuständige Datei unter `docs/`, relevante bestehende Komponenten, Migrationen, RPCs und Edge Functions zuerst lesen.
 2. Prüfen, ob die gewünschte Funktion bereits vollständig oder teilweise existiert.
 3. Bestehende Architektur erweitern statt parallele Lösungen aufzubauen.
 4. Datenbankänderungen als neue versionierte Migration hinzufügen; bereits produktiv angewendete Migrationen nicht nachträglich umschreiben.
 5. RLS, Berechtigungen und serverseitige Validierung bei jeder Datenmodelländerung explizit prüfen.
 6. Bestehende Produktionsdaten und historische Tour-/Registrierungsdaten erhalten.
 7. Bei PWA-/Service-Worker-Änderungen besonders auf bestehendes `injectManifest`-, Push- und Offline-Verhalten achten.
-8. Build, Linter und vorhandene Tests nach relevanten Änderungen ausführen.
-9. Neue Regressionstests ergänzen, wenn eine bestehende Kernanforderung betroffen ist.
-10. Deployment-relevante Änderungen in README bzw. im Abschnitt `Aktueller Deployment-Stand` dokumentieren.
+8. Build und Linter nach relevanten Änderungen ausführen (Befehle: §24.1).
+9. Regressionstests nur dort ergänzen, wo ein Test-Framework existiert (aktuell nur `macos/`). Sonst die betroffene Kernanforderung im Ergebnis ausdrücklich als manuell zu prüfen nennen.
+10. Deployment-relevante Änderungen in README bzw. im Abschnitt `Aktueller Deployment-Stand` (`docs/07`) dokumentieren.
 
 Vor größeren Features zuerst kurz festhalten:
 
@@ -625,9 +621,8 @@ Vor größeren Features zuerst kurz festhalten:
 
 Nach jeder größeren Änderung:
 
-- Build prüfen,
 - Fehler beheben,
-- relevante Tests ausführen,
+- Build und Lint ausführen (§24.1),
 - `CLAUDE.md` nur dann erweitern, wenn eine neue verbindliche Produktentscheidung oder dauerhafte technische Erkenntnis hinzugekommen ist,
 - nächsten sinnvollen Schritt nennen.
 
@@ -648,6 +643,6 @@ Keine unnötige Enterprise-Architektur für ein kleines Community-Projekt aufbau
 
 ## 33. Aktuelle Kernanforderung in einem Satz
 
-Baue und entwickle **SFT Drive** als sichere, mobile und installierbare Web-App für Sportwagen-Ausfahrten weiter, in der öffentliche Tourinformationen frei sichtbar sind, eintägige und mehrtägige Touren über einen Monatskalender entdeckt und gefiltert werden können, die nächste Ausfahrt als Hero-Kachel und alle weiteren als kompakte Tourzeilen mit freien Fahrzeugplätzen erscheinen, registrierte Nutzer sich mit einem konkreten Fahrzeug anmelden, Tourkapazitäten ausschließlich in Fahrzeugen verwaltet werden, Beifahrer für organisatorische Personenzahlen erfasst werden, automatische oder manuelle Bestätigung sowie eine sichere Warteliste möglich sind, bestätigte Fahrer die mitfahrenden Fahrzeuge samt Username sehen — Klarnamen ausschließlich bei akzeptierter Freundschaft (§34.1), Kennzeichen anderer Teilnehmer niemals —, jeder User ein privates Archiv seiner vergangenen bestätigten Tourteilnahmen mit historischem Fahrzeug-Snapshot besitzt und SFT Drive zusätzlich Tour-Stopps, In-App-/Push-Mitteilungen sowie Restaurant-Essensvorbestellungen für bestätigte Teilnehmer bereitstellt.
+Baue **SFT Drive** als sichere, mobile, installierbare Web-App für Sportwagen-Ausfahrten weiter: Öffentliche Tourinfos sind frei sichtbar, Anmeldungen erfolgen pro Fahrzeug mit atomar geschützter Kapazität, Warteliste und automatischer oder manueller Bestätigung; geschützte Inhalte bleiben serverseitig geschützt, Klarnamen sind nur bei akzeptierter Freundschaft sichtbar (§34.1) und Kennzeichen anderer Teilnehmer nie.
 
 ---
